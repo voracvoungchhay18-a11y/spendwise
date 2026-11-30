@@ -68,6 +68,8 @@ def monthly_bar(df, title="Monthly spending"):
     g = e.groupby("month")["amount"].sum().reset_index()
     fig = px.bar(g, x="month", y="amount", color_discrete_sequence=[EXPENSE_C], title=title)
     fig.update_traces(marker_cornerradius=6)
+    fig.update_xaxes(type="category")
+    fig.update_layout(bargap=0.75 if len(g) <= 2 else 0.35)
     return _style(fig)
 
 
@@ -78,6 +80,8 @@ def income_vs_expense(df, title="Income vs expenses"):
     fig = px.bar(g, x="month", y="amount", color="type", barmode="group", title=title,
                  color_discrete_map={"income": INCOME_C, "expense": EXPENSE_C})
     fig.update_traces(marker_cornerradius=6)
+    fig.update_xaxes(type="category")
+    fig.update_layout(bargap=0.6 if g["month"].nunique() <= 2 else 0.3)
     return _style(fig)
 
 
@@ -86,9 +90,13 @@ def trend_chart(df, title="Daily spending trend"):
     if e.empty:
         return _style(go.Figure())
     e = e.reindex(pd.date_range(e.index.min(), e.index.max()), fill_value=0)
+    few = len(e) < 8
+    x = e.index.strftime("%b %d") if few else e.index
     fig = go.Figure()
-    fig.add_bar(x=e.index, y=e.values, name="Daily", marker_color="rgba(91,140,255,.45)")
-    fig.add_scatter(x=e.index, y=e.rolling(7, min_periods=1).mean(), name="7-day average",
-                    line=dict(color=INCOME_C, width=3))
-    fig.update_layout(title=title)
+    fig.add_bar(x=x, y=e.values, name="Daily", marker_color="rgba(91,140,255,.55)")
+    fig.add_scatter(x=x, y=e.rolling(7, min_periods=1).mean(), name="7-day average",
+                    line=dict(color=INCOME_C, width=3), mode="lines+markers")
+    fig.update_layout(title=title, bargap=0.7 if len(e) <= 2 else 0.3)
+    if few:
+        fig.update_xaxes(type="category")
     return _style(fig)

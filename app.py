@@ -264,7 +264,10 @@ def page_analytics(df, cur):
     t1, t2, t3, t4, t5 = st.tabs(["By category", "Monthly", "Trends", "Income vs expenses", "Monthly summary"])
     with t1:
         cats = an.by_category(view)
-        st.plotly_chart(an.pie_chart(cats), width="stretch") if len(cats) else st.info("No expenses in this filter.")
+        if len(cats):
+            st.plotly_chart(an.pie_chart(cats), width="stretch")
+        else:
+            st.info("No expenses in this filter.")
     with t2:
         if view[view["type"] == "expense"].empty:
             st.info("No expenses in this filter.")
